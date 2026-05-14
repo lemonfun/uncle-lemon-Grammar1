@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Uncle Lemon Grammar Game</title>
+
+<style>
+    body{
+        font-family: Arial, sans-serif;
+        background: linear-gradient(to bottom, #fff8cc, #ffe680);
+        margin:0;
+        padding:0;
+        text-align:center;
+    }
+
+    .game-container{
+        max-width:800px;
+        margin:30px auto;
+        background:white;
+        border-radius:25px;
+        padding:25px;
+        box-shadow:0 6px 15px rgba(0,0,0,0.2);
+    }
+
+    h1{
+        color:#ff9900;
+        font-size:42px;
+        margin-bottom:5px;
+    }
+
+    .subtitle{
+        color:#666;
+        margin-bottom:20px;
+    }
+
+    .question-number{
+        font-size:22px;
+        color:#ff8800;
+        margin-bottom:15px;
+        font-weight:bold;
+    }
+
+    .emoji{
+        font-size:120px;
+        margin:20px 0;
+    }
+
+    .instruction{
+        font-size:24px;
+        margin-bottom:20px;
+        color:#444;
+    }
+
+    .option{
+        background:#fff4b3;
+        border:4px solid #ffd24d;
+        border-radius:20px;
+        padding:18px;
+        margin:15px auto;
+        width:80%;
+        font-size:28px;
+        cursor:pointer;
+        transition:0.2s;
+    }
+
+    .option:hover{
+        transform:scale(1.03);
+        background:#fff099;
+    }
+
+    .correct{
+        background:#9cff9c !important;
+        border-color:#33cc33 !important;
+    }
+
+    .wrong{
+        background:#ffb3b3 !important;
+        border-color:#ff4d4d !important;
+    }
+
+    #feedback{
+        font-size:32px;
+        margin-top:20px;
+        font-weight:bold;
+    }
+
+    #nextBtn{
+        margin-top:25px;
+        padding:14px 30px;
+        font-size:24px;
+        border:none;
+        border-radius:18px;
+        background:#ffb300;
+        color:white;
+        cursor:pointer;
+        display:none;
+    }
+
+    #nextBtn:hover{
+        background:#ff9900;
+    }
+
+    #score{
+        font-size:24px;
+        margin-top:15px;
+        color:#444;
+    }
+
+    .finish{
+        font-size:42px;
+        color:#ff8800;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="game-container">
+
+    <h1>🍋 Uncle Lemon Grammar Game 🍋</h1>
+    <div class="subtitle">Choose the correct sentence!</div>
+
+    <div id="game"></div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+emoji:"🐱",
+correct:"It is a cat.",
+wrong:"It is cat."
+},
+
+{
+emoji:"🌳",
+correct:"The tree is tall.",
+wrong:"Tree is tall."
+},
+
+{
+emoji:"🍎",
+correct:"I am eating an apple.",
+wrong:"I is eating an apple."
+},
+
+{
+emoji:"🐶",
+correct:"The dog is running.",
+wrong:"Dog is running."
+},
+
+{
+emoji:"👧",
+correct:"She is happy.",
+wrong:"She happy."
+},
+
+{
+emoji:"🚗",
+correct:"The car is red.",
+wrong:"Car is red."
+},
+
+{
+emoji:"🐸",
+correct:"The frog can jump.",
+wrong:"Frog can jump."
+},
+
+{
+emoji:"📚",
+correct:"We are reading books.",
+wrong:"We is reading books."
+},
+
+{
+emoji:"🍌",
+correct:"This is a banana.",
+wrong:"This is banana."
+},
+
+{
+emoji:"🐟",
+correct:"The fish is swimming.",
+wrong:"Fish is swimming."
+}
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+function loadQuestion(){
+
+    const q = questions[currentQuestion];
+
+    let options;
+
+if(Math.random() < 0.5){
+    options = [q.correct, q.wrong];
+}else{
+    options = [q.wrong, q.correct];
+}
+
+    document.getElementById("game").innerHTML = `
+    
+    <div class="question-number">
+        Question ${currentQuestion + 1} / ${questions.length}
+    </div>
+
+    <div class="emoji">${q.emoji}</div>
+
+    <div class="instruction">
+        Choose the correct sentence:
+    </div>
+
+    <div class="option" onclick="checkAnswer(this, '${q.correct}')">
+        ${options[0]}
+    </div>
+
+    <div class="option" onclick="checkAnswer(this, '${q.correct}')">
+        ${options[1]}
+    </div>
+
+    <div id="feedback"></div>
+
+    <button id="nextBtn" onclick="nextQuestion()">
+        Next Question ➜
+    </button>
+
+    <div id="score">
+        Score: ${score}
+    </div>
+    
+    `;
+}
+
+function checkAnswer(element, correctAnswer){
+
+    const options = document.querySelectorAll(".option");
+
+    options.forEach(opt => opt.style.pointerEvents = "none");
+
+    if(element.innerText === correctAnswer){
+        element.classList.add("correct");
+        document.getElementById("feedback").innerHTML = "🎉 Correct!";
+        score++;
+    }else{
+        element.classList.add("wrong");
+
+        options.forEach(opt => {
+            if(opt.innerText === correctAnswer){
+                opt.classList.add("correct");
+            }
+        });
+
+        document.getElementById("feedback").innerHTML = "❌ Try again next time!";
+    }
+
+    document.getElementById("score").innerHTML = `Score: ${score}`;
+
+    document.getElementById("nextBtn").style.display = "inline-block";
+}
+
+function nextQuestion(){
+
+    currentQuestion++;
+
+    if(currentQuestion < questions.length){
+        loadQuestion();
+    }else{
+        showFinalScreen();
+    }
+}
+
+function showFinalScreen(){
+
+    document.getElementById("game").innerHTML = `
+    
+    <div class="finish">
+        🍋 Great Job! 🍋
+    </div>
+
+    <div style="font-size:36px; margin-top:20px;">
+        Your Score:
+    </div>
+
+    <div style="font-size:60px; color:#ff8800; margin-top:15px;">
+        ${score} / ${questions.length}
+    </div>
+
+    <div style="font-size:28px; margin-top:20px;">
+        Uncle Lemon says:
+    </div>
+
+    <div style="font-size:34px; margin-top:10px;">
+        🌟 Keep practicing grammar! 🌟
+    </div>
+
+    <button id="nextBtn" style="display:inline-block;" onclick="restartGame()">
+        Play Again
+    </button>
+    
+    `;
+}
+
+function restartGame(){
+    currentQuestion = 0;
+    score = 0;
+    loadQuestion();
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
